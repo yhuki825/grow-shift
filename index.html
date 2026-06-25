@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>grow shift | 人材育成・AXコンサルティング</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark:    '#080E1F',
+                            navy:    '#111827',
+                            blue:    '#3A506B',
+                            cyan:    '#00EBFF',
+                            emerald: '#00F5D4',
+                            lightBg: '#F0F4F8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%':   { opacity: '0', transform: 'translateY(32px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        shimmer: {
+                            '0%':   { backgroundPosition: '-200% center' },
+                            '100%': { backgroundPosition: '200% center' },
+                        },
+                        floatY: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%':      { transform: 'translateY(-12px)' },
+                        },
+                        rotateSlow: {
+                            '0%':   { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' },
+                        },
+                        scrollDot: {
+                            '0%':   { transform: 'translateY(0)', opacity: '1' },
+                            '100%': { transform: 'translateY(20px)', opacity: '0' },
+                        },
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%':      { opacity: '0' },
+                        },
+                    },
+                    animation: {
+                        fadeInUp:   'fadeInUp 0.7s ease-out forwards',
+                        shimmer:    'shimmer 3s linear infinite',
+                        floatY:     'floatY 5s ease-in-out infinite',
+                        rotateSlow: 'rotateSlow 20s linear infinite',
+                        scrollDot:  'scrollDot 1.6s ease-in-out infinite',
+                        blink:      'blink 1.1s step-end infinite',
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ─── Gradient Text ─────────────────────────────────── */
+        .gradient-text {
+            background: linear-gradient(135deg, #00EBFF 0%, #00F5D4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ─── Hero Background ───────────────────────────────── */
+        .hero-bg {
+            background-color: #080E1F;
+            background-image:
+                radial-gradient(ellipse 80% 60% at 10% 10%,  rgba(0,235,255,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 90% 90%,  rgba(0,245,212,0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 50% 50%,  rgba(26,42,90,0.50)  0%, transparent 70%);
+        }
+
+        /* ─── Noise Texture Overlay ─────────────────────────── */
+        .noise-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ─── Glass Card ─────────────────────────────────────── */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.07);
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+        }
+        .glass-card:hover {
+            border-color: rgba(0,235,255,0.25);
+            box-shadow: 0 0 40px rgba(0,235,255,0.08), 0 20px 60px rgba(0,0,0,0.4);
+            transform: translateY(-8px);
+        }
+
+        /* ─── Glow Button ────────────────────────────────────── */
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #00EBFF, #00F5D4);
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+        .btn-glow::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 30px rgba(0,235,255,0.45), 0 8px 24px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+        .btn-glow:hover::after { opacity: 1; }
+
+        /* ─── Ghost Button ───────────────────────────────────── */
+        .btn-ghost {
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.04);
+            transition: background 0.3s, border-color 0.3s, transform 0.3s;
+        }
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(0,235,255,0.4);
+            transform: translateY(-2px);
+        }
+
+        /* ─── Shimmer Divider ────────────────────────────────── */
+        .shimmer-line {
+            background: linear-gradient(90deg, transparent, #00EBFF, #00F5D4, transparent);
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* ─── Scroll Reveal ──────────────────────────────────── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── Feature Number Badge ───────────────────────────── */
+        .feature-badge {
+            background: linear-gradient(135deg, rgba(0,235,255,0.15), rgba(0,245,212,0.08));
+            border: 1px solid rgba(0,235,255,0.2);
+            color: #00EBFF;
+            font-weight: 800;
+        }
+
+        /* ─── Profile Table ──────────────────────────────────── */
+        .profile-row {
+            border-bottom: 1px solid rgba(148,163,184,0.15);
+        }
+        .profile-row:last-child { border-bottom: none; }
+
+        /* ─── Stat Card ──────────────────────────────────────── */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(0,235,255,0.06), rgba(0,245,212,0.04));
+            border: 1px solid rgba(0,235,255,0.12);
+        }
+
+        /* ─── Section Label ──────────────────────────────────── */
+        .section-label {
+            letter-spacing: 0.22em;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        /* ─── Scrollbar ──────────────────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #080E1F; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,235,255,0.3); border-radius: 3px; }
+    </style>
+</head>
+<body class="font-sans bg-brand-dark text-slate-200 antialiased overflow-x-hidden">
+
+<!-- ═══════════════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════════════ -->
+<header id="site-header" class="fixed top-0 left-0 w-full z-50 transition-all duration-500">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center group">
+            <span class="text-2xl font-black tracking-widest text-white">
+                grow&nbsp;<span class="gradient-text group-hover:opacity-80 transition-opacity duration-300">shift</span>
+            </span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center space-x-10 text-xs font-semibold tracking-widest text-slate-400">
+            <a href="#about"    class="nav-link hover:text-white transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-cyan after:transition-all after:duration-300 hover:after:w-full">VISION</a>
+            <a href="#services" class="nav-link hover:text-white transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-cyan after:transition-all after:duration-300 hover:after:w-full">SERVICES</a>
+            <a href="#why-us"   class="nav-link hover:text-white transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-cyan after:transition-all after:duration-300 hover:after:w-full">STRENGTH</a>
+            <a href="#profile"  class="nav-link hover:text-white transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-cyan after:transition-all after:duration-300 hover:after:w-full">PROFILE</a>
+        </nav>
+
+        <!-- Mobile Hamburger -->
+        <button id="menu-btn" class="md:hidden flex flex-col justify-between w-6 h-5 focus:outline-none" aria-label="メニューを開く">
+            <span class="w-full h-0.5 bg-white rounded-full transition-all duration-300 origin-center"></span>
+            <span class="w-full h-0.5 bg-white rounded-full transition-all duration-300"></span>
+            <span class="w-full h-0.5 bg-white rounded-full transition-all duration-300 origin-center"></span>
+        </button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 w-full bg-brand-dark/98 backdrop-blur-xl border-b border-white/5 py-10 px-8">
+        <nav class="flex flex-col space-y-7 text-sm font-semibold tracking-widest text-slate-400">
+            <a href="#about"    class="mobile-link hover:text-white transition-colors duration-200">VISION</a>
+            <a href="#services" class="mobile-link hover:text-white transition-colors duration-200">SERVICES</a>
+            <a href="#why-us"   class="mobile-link hover:text-white transition-colors duration-200">STRENGTH</a>
+            <a href="#profile"  class="mobile-link hover:text-white transition-colors duration-200">PROFILE</a>
+        </nav>
+    </div>
+</header>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════════ -->
+<section id="hero" class="hero-bg noise-overlay relative min-h-screen flex items-center pt-24 pb-20 overflow-hidden">
+
+    <!-- Animated Grid Lines -->
+    <div class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <svg class="w-full h-full opacity-[0.04]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                    <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" stroke-width="0.5"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)"/>
+        </svg>
+    </div>
+
+    <!-- Glowing Orbs -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-cyan/5 rounded-full blur-[120px] pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-brand-emerald/5 rounded-full blur-[100px] pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Decorative SVG Paths -->
+    <div class="absolute inset-0 z-0 pointer-events-none opacity-30" aria-hidden="true">
+        <svg class="absolute top-1/4 right-0 w-1/2 h-2/3" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 300 C200 200, 400 400, 600 250 C750 130, 820 380, 900 280"
+                  stroke="url(#heroGrad)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="8 14"/>
+            <path d="M0 450 C150 380, 350 500, 550 380 C700 280, 780 420, 900 360"
+                  stroke="url(#heroGrad2)" stroke-width="1" stroke-linecap="round" stroke-dasharray="5 18" opacity="0.5"/>
+            <circle cx="300" cy="220" r="5"  fill="#00EBFF" class="animate-pulse"/>
+            <circle cx="600" cy="250" r="7"  fill="#00F5D4"/>
+            <circle cx="600" cy="250" r="14" fill="#00F5D4" opacity="0.2" class="animate-ping"/>
+            <circle cx="200" cy="380" r="3"  fill="#00EBFF" opacity="0.6"/>
+            <defs>
+                <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop stop-color="#00EBFF"/>
+                    <stop offset="1" stop-color="#00F5D4" stop-opacity="0.1"/>
+                </linearGradient>
+                <linearGradient id="heroGrad2" x1="0" y1="0" x2="1" y2="0">
+                    <stop stop-color="#00F5D4"/>
+                    <stop offset="1" stop-color="#00EBFF" stop-opacity="0.05"/>
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="max-w-7xl mx-auto px-6 relative z-10 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+
+            <!-- Left: Text -->
+            <div class="lg:col-span-7 space-y-9">
+
+                <!-- Badge -->
+                <div class="inline-flex items-center gap-2.5 bg-white/5 border border-white/10 px-4 py-2 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
+                    <span class="text-[11px] font-bold tracking-[0.2em] text-brand-cyan uppercase">AX &amp; AI Human Resource Development</span>
+                </div>
+
+                <!-- Headline -->
+                <h1 class="text-4xl sm:text-5xl lg:text-[3.75rem] font-black text-white leading-[1.15] tracking-tight">
+                    人と組織の<br>
+                    <span class="gradient-text">「シフト」</span>を加速し、<br>
+                    未来を切り拓く。
+                </h1>
+
+                <!-- Body -->
+                <p class="text-base sm:text-lg text-slate-400 leading-[1.9] max-w-xl">
+                    テクノロジーの進化がもたらす激変の時代。grow shift は、実効性のあるAI人材育成プログラムと、企業のAX化（AIトランスフォーメーション）支援を通じて、次世代を担う企業・個人事業主の持続的な成長を伴走支援いたします。
+                </p>
+
+                <!-- CTA Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                    <a href="#services"
+                       class="btn-glow inline-flex items-center justify-center px-8 py-4 rounded-xl font-bold text-brand-dark text-sm tracking-wide">
+                        事業内容を見る
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                    <a href="#about"
+                       class="btn-ghost inline-flex items-center justify-center px-8 py-4 rounded-xl font-bold text-white text-sm tracking-wide">
+                        私たちのビジョン
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Dashboard Card -->
+            <div class="lg:col-span-5 hidden lg:flex items-center justify-center">
+                <div class="relative w-full max-w-[420px] animate-floatY">
+                    <!-- Glow behind card -->
+                    <div class="absolute -inset-4 bg-gradient-to-tr from-brand-cyan/10 to-brand-emerald/10 rounded-3xl blur-2xl"></div>
+
+                    <!-- Card -->
+                    <div class="relative bg-gradient-to-br from-[#111827] to-[#0B1220] border border-white/8 rounded-3xl p-8 shadow-2xl overflow-hidden">
+                        <!-- Top accent line -->
+                        <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-cyan/50 to-transparent"></div>
+
+                        <!-- Card Header -->
+                        <div class="flex justify-between items-center mb-8">
+                            <span class="text-[10px] font-mono text-slate-500 tracking-widest uppercase">GROW SHIFT / SYSTEM</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-brand-emerald animate-pulse"></span>
+                                <span class="text-[10px] font-mono text-brand-emerald">LIVE</span>
+                            </div>
+                        </div>
+
+                        <!-- Metrics -->
+                        <div class="space-y-7">
+                            <div class="space-y-2.5">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-mono text-brand-cyan tracking-wider">01 / HUMAN CAPABILITY</span>
+                                    <span class="text-xs font-mono text-slate-400">80%</span>
+                                </div>
+                                <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-brand-cyan to-brand-emerald h-full rounded-full" style="width:80%"></div>
+                                </div>
+                            </div>
+                            <div class="space-y-2.5">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-mono text-brand-emerald tracking-wider">02 / AI TRANSFORMATION</span>
+                                    <span class="text-xs font-mono text-slate-400">92%</span>
+                                </div>
+                                <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-brand-emerald to-brand-cyan h-full rounded-full" style="width:92%"></div>
+                                </div>
+                            </div>
+                            <div class="space-y-2.5">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-mono text-slate-400 tracking-wider">03 / ORGANIZATION DEV</span>
+                                    <span class="text-xs font-mono text-slate-400">75%</span>
+                                </div>
+                                <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-brand-cyan/60 to-brand-emerald/60 h-full rounded-full" style="width:75%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="flex justify-between items-end mt-8 pt-6 border-t border-white/5">
+                            <div>
+                                <div class="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Total Innovation</div>
+                                <div class="text-3xl font-black text-white">94.8<span class="text-base text-slate-400">%</span></div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[9px] uppercase tracking-widest text-slate-500 mb-1">Status</div>
+                                <div class="text-xs font-bold text-brand-emerald tracking-widest">OPTIMIZED ✓</div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom accent line -->
+                        <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-emerald/30 to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10">
+        <span class="text-[10px] font-mono uppercase tracking-[0.3em] text-slate-500">Scroll</span>
+        <div class="w-5 h-8 border border-white/15 rounded-full flex justify-center pt-1.5">
+            <div class="w-1 h-1.5 bg-brand-cyan rounded-full animate-scrollDot"></div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     VISION & MISSION
+═══════════════════════════════════════════════════════════ -->
+<section id="about" class="py-28 sm:py-36 bg-white relative overflow-hidden">
+    <!-- Subtle top accent -->
+    <div class="absolute top-0 left-0 right-0 h-px shimmer-line"></div>
+
+    <!-- Background decoration -->
+    <div class="absolute -top-40 -right-40 w-[500px] h-[500px] bg-brand-cyan/3 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+
+        <!-- Section Header -->
+        <div class="max-w-2xl mx-auto text-center mb-24 reveal">
+            <p class="section-label text-brand-blue uppercase mb-4">Vision &amp; Mission</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-dark tracking-tight leading-tight">
+                変化を、持続的な<span class="gradient-text">「成長」</span>へ
+            </h2>
+            <div class="w-16 h-0.5 shimmer-line mx-auto mt-6 rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+
+            <!-- Message -->
+            <div class="space-y-8 reveal">
+                <div class="space-y-3">
+                    <span class="text-sm font-bold text-brand-blue block tracking-wide">
+                        「シフト」とは、変化を味方につけること。
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-relaxed">
+                        テクノロジー（AI）とポテンシャル（人間力）の両輪で、事業の真のトランスフォーメーションを牽引します。
+                    </h3>
+                </div>
+                <p class="text-slate-500 leading-[2] text-sm sm:text-base">
+                    多くの組織が、AIの導入やDXといった「手段」に目を奪われがちです。しかし、本当に大切なのはそれを使いこなし、みずから事業をアップデートし続けられる「人」の育成と、その環境（組織開発）です。
+                </p>
+                <p class="text-slate-500 leading-[2] text-sm sm:text-base">
+                    grow shiftは、単なるAIツールの提案に留まらず、関わるすべての人々の能力開発コンサルティングからアプローチし、主体的かつ持続可能なイノベーションが創出され続ける仕組みを提供します。
+                </p>
+
+                <!-- Representative -->
+                <div class="relative pl-6 py-4 space-y-1">
+                    <div class="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-cyan to-brand-emerald rounded-full"></div>
+                    <p class="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">Representative</p>
+                    <p class="text-xl font-bold text-brand-dark">
+                        武澤 達巳
+                        <span class="text-sm font-normal text-slate-500 ml-2">Tatsumi Takezawa</span>
+                    </p>
+                    <p class="text-xs text-slate-500">grow shift 代表 / AX・人材育成コンサルタント</p>
+                </div>
+            </div>
+
+            <!-- Value Cards -->
+            <div class="grid grid-cols-2 gap-5 reveal">
+                <div class="bg-gradient-to-b from-slate-50 to-slate-100/80 p-7 rounded-2xl border border-slate-200/60 shadow-sm flex flex-col justify-between h-56 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-11 h-11 bg-brand-cyan/10 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-bold text-brand-dark mb-1.5">AXの加速</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">企業の業務自動化・意思決定のAI支援を推進。</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-b from-slate-50 to-slate-100/80 p-7 rounded-2xl border border-slate-200/60 shadow-sm flex flex-col justify-between h-56 translate-y-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-300" style="transform: translateY(24px);">
+                    <div class="w-11 h-11 bg-brand-emerald/10 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-brand-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-base font-bold text-brand-dark mb-1.5">能力開発</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">個々の強みを引き出し、自律型AI人材へのリスキルを支援。</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SERVICES
+═══════════════════════════════════════════════════════════ -->
+<section id="services" class="py-28 sm:py-36 relative overflow-hidden" style="background-color:#080E1F;">
+    <!-- Top shimmer line -->
+    <div class="absolute top-0 left-0 right-0 h-px shimmer-line"></div>
+
+    <!-- Background orbs -->
+    <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-brand-cyan/4 rounded-full blur-[140px] pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-emerald/4 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+
+        <!-- Section Header -->
+        <div class="max-w-2xl mx-auto text-center mb-24 reveal">
+            <p class="section-label text-brand-cyan uppercase mb-4">Service Offerings</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                事業推進を具現化する<br class="sm:hidden">アプローチ
+            </h2>
+            <div class="w-16 h-0.5 shimmer-line mx-auto mt-6 rounded-full"></div>
+            <p class="text-slate-400 mt-6 text-sm sm:text-base leading-relaxed">
+                最先端のテクノロジーと、地に足の着いた人材教育をパッケージ。<br class="hidden sm:inline">お客様のニーズに合わせたカスタムプランを提供します。
+            </p>
+        </div>
+
+        <!-- Service Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+
+            <!-- Service 01 -->
+            <div class="glass-card rounded-2xl p-8 flex flex-col justify-between reveal">
+                <div class="space-y-6">
+                    <div class="relative w-14 h-14">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-cyan to-brand-blue rounded-2xl opacity-20 blur-sm"></div>
+                        <div class="relative w-14 h-14 bg-gradient-to-tr from-brand-cyan/10 to-brand-blue/10 border border-brand-cyan/20 rounded-2xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-mono text-brand-cyan tracking-[0.2em] uppercase">Service 01</span>
+                        <h3 class="text-xl font-bold text-white">AI人材育成支援</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            生成AIをはじめとした最新テクノロジーを、日々の実務に落とし込める「AI実務活用力」を養います。エンジニアだけでなく、非エンジニア層向けのリスキリング・ワークショップ設計も得意としています。
+                        </p>
+                    </div>
+                </div>
+                <div class="pt-7 mt-7 border-t border-white/5">
+                    <ul class="text-xs text-slate-400 space-y-2.5">
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0"></span>
+                            プロンプトエンジニアリング基礎
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0"></span>
+                            業務プロセスに組み込む生成AIワークショップ
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0"></span>
+                            自律的な学習習慣づくりの設計
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Service 02 -->
+            <div class="glass-card rounded-2xl p-8 flex flex-col justify-between reveal" style="transition-delay:0.1s">
+                <div class="space-y-6">
+                    <div class="relative w-14 h-14">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-emerald to-brand-blue rounded-2xl opacity-20 blur-sm"></div>
+                        <div class="relative w-14 h-14 bg-gradient-to-tr from-brand-emerald/10 to-brand-blue/10 border border-brand-emerald/20 rounded-2xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-brand-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-mono text-brand-emerald tracking-[0.2em] uppercase">Service 02</span>
+                        <h3 class="text-xl font-bold text-white">企業のAX化コンサル</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            単にデジタル化する「DX」のさらに先。AIを活用し、ビジネスプロセスそのものを再定義・変革（AX）します。業務フローを徹底的に可視化し、AIとの「共生」が可能なフローを設計・導入支援します。
+                        </p>
+                    </div>
+                </div>
+                <div class="pt-7 mt-7 border-t border-white/5">
+                    <ul class="text-xs text-slate-400 space-y-2.5">
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-emerald flex-shrink-0"></span>
+                            業務アセスメント＆AI適用領域選定
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-emerald flex-shrink-0"></span>
+                            社内専用AIツールの選定・構築伴走
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-emerald flex-shrink-0"></span>
+                            AX導入マニュアル・ガイドライン策定
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Service 03 -->
+            <div class="glass-card rounded-2xl p-8 flex flex-col justify-between reveal" style="transition-delay:0.2s">
+                <div class="space-y-6">
+                    <div class="relative w-14 h-14">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-cyan to-brand-emerald rounded-2xl opacity-20 blur-sm"></div>
+                        <div class="relative w-14 h-14 bg-gradient-to-tr from-brand-cyan/10 to-brand-emerald/10 border border-brand-cyan/20 rounded-2xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-mono text-brand-cyan tracking-[0.2em] uppercase">Service 03</span>
+                        <h3 class="text-xl font-bold text-white">能力開発コンサル</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            人の主体性（Agency）を引き出す、本質的な企業内教育です。コーチング、アクションラーニングなどの手法を用いて、自ら課題を発見し、他者と協働して解決できるチームの育成を強力に後押しします。
+                        </p>
+                    </div>
+                </div>
+                <div class="pt-7 mt-7 border-t border-white/5">
+                    <ul class="text-xs text-slate-400 space-y-2.5">
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0"></span>
+                            エグゼクティブ/管理職コーチング
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0"></span>
+                            エンゲージメント向上＆組織診断
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0"></span>
+                            自律学習型組織（ラーニングカルチャー）構築
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     STRENGTH / WHY US
+═══════════════════════════════════════════════════════════ -->
+<section id="why-us" class="py-28 sm:py-36 bg-white relative overflow-hidden">
+    <!-- Top shimmer line -->
+    <div class="absolute top-0 left-0 right-0 h-px shimmer-line"></div>
+
+    <!-- Background decoration -->
+    <div class="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-brand-cyan/3 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-20 items-center">
+
+            <!-- Left: Heading -->
+            <div class="lg:col-span-5 space-y-7 reveal">
+                <p class="section-label text-brand-blue uppercase">Why grow shift?</p>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-dark tracking-tight leading-tight">
+                    なぜ、grow shift が<br>選ばれるのか。
+                </h2>
+                <div class="w-16 h-0.5 shimmer-line rounded-full"></div>
+                <p class="text-slate-500 leading-[2] text-sm sm:text-base">
+                    AIやITといった技術は道具に過ぎません。その道具をどう生かすかは、組織で働く「人」の姿勢に依拠します。grow shiftは、「最先端テクノロジー」と「深層心理に基づく人間教育」の双方に高い専門性を持つため、一過性に終わらない本質的な変化（シフト）を実現できます。
+                </p>
+            </div>
+
+            <!-- Right: Feature List -->
+            <div class="lg:col-span-7 space-y-5 reveal" style="transition-delay:0.15s">
+
+                <!-- Feature 1 -->
+                <div class="flex items-start gap-5 bg-slate-50 border border-slate-100 p-6 rounded-2xl hover:border-brand-cyan/30 hover:shadow-md transition-all duration-300 group">
+                    <div class="flex-shrink-0 w-10 h-10 rounded-xl feature-badge flex items-center justify-center text-sm">1</div>
+                    <div class="space-y-1.5">
+                        <h4 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition-colors duration-200">
+                            徹底的な伴走型・個別設計アプローチ
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            既存の研修パッケージを当てはめるだけではなく、現場の実際の業務フローや課題感をヒアリングし、御社に完全に最適化したプログラムを提供します。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="flex items-start gap-5 bg-slate-50 border border-slate-100 p-6 rounded-2xl hover:border-brand-emerald/30 hover:shadow-md transition-all duration-300 group">
+                    <div class="flex-shrink-0 w-10 h-10 rounded-xl feature-badge flex items-center justify-center text-sm" style="border-color:rgba(0,245,212,0.2); color:#00F5D4; background:linear-gradient(135deg,rgba(0,245,212,0.12),rgba(0,235,255,0.06))">2</div>
+                    <div class="space-y-1.5">
+                        <h4 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition-colors duration-200">
+                            実践重視：「わかる」から「できる」へのシフト
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            ただ知識を伝えるのではなく、その日から実務で使えるワークショップ形式を重視。業務削減・生産性向上のファクトを創出することにこだわりを持っています。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="flex items-start gap-5 bg-slate-50 border border-slate-100 p-6 rounded-2xl hover:border-brand-cyan/30 hover:shadow-md transition-all duration-300 group">
+                    <div class="flex-shrink-0 w-10 h-10 rounded-xl feature-badge flex items-center justify-center text-sm">3</div>
+                    <div class="space-y-1.5">
+                        <h4 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition-colors duration-200">
+                            最新のAIトレンドをカバーするAXスキル
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            日々進化するAIの動向をキャッチアップ。安全性に配慮した上でのセキュアな導入アプローチなど、今求められている最適な実用プラクティスを共有します。
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PROFILE
+═══════════════════════════════════════════════════════════ -->
+<section id="profile" class="py-28 sm:py-36 relative overflow-hidden" style="background-color:#080E1F;">
+    <!-- Top shimmer line -->
+    <div class="absolute top-0 left-0 right-0 h-px shimmer-line"></div>
+
+    <!-- Background orb -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-brand-cyan/3 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+
+        <!-- Section Header -->
+        <div class="max-w-2xl mx-auto text-center mb-20 reveal">
+            <p class="section-label text-brand-cyan uppercase mb-4">Profile</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">事業概要</h2>
+            <div class="w-16 h-0.5 shimmer-line mx-auto mt-6 rounded-full"></div>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="max-w-3xl mx-auto reveal" style="transition-delay:0.1s">
+            <div class="relative bg-gradient-to-b from-[#111827] to-[#0B1220] border border-white/8 rounded-3xl p-8 sm:p-12 shadow-2xl overflow-hidden">
+                <!-- Top accent -->
+                <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-cyan/40 to-transparent"></div>
+
+                <div class="divide-y divide-white/5">
+
+                    <div class="profile-row py-6 grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+                        <span class="text-xs font-bold tracking-widest text-slate-500 uppercase">屋号</span>
+                        <span class="sm:col-span-3 text-lg font-bold text-white">
+                            grow shift
+                            <span class="text-xs font-normal text-slate-500 ml-2">(グロウシフト)</span>
+                        </span>
+                    </div>
+
+                    <div class="profile-row py-6 grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+                        <span class="text-xs font-bold tracking-widest text-slate-500 uppercase">代表者名</span>
+                        <span class="sm:col-span-3 text-lg font-bold text-white">武澤 達巳</span>
+                    </div>
+
+                    <div class="profile-row py-6 grid grid-cols-1 sm:grid-cols-4 gap-4 items-start">
+                        <span class="text-xs font-bold tracking-widest text-slate-500 uppercase pt-0.5">事業内容</span>
+                        <div class="sm:col-span-3 text-sm text-slate-300 space-y-2.5 leading-relaxed">
+                            <p class="flex items-start gap-2.5">
+                                <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0 mt-2"></span>
+                                企業向け人材育成、リスキリングの支援
+                            </p>
+                            <p class="flex items-start gap-2.5">
+                                <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0 mt-2"></span>
+                                能力開発コンサルティング、キャリア構築支援
+                            </p>
+                            <p class="flex items-start gap-2.5">
+                                <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0 mt-2"></span>
+                                企業のAX（AI Transformation）導入、業務プロセスの再設計
+                            </p>
+                            <p class="flex items-start gap-2.5">
+                                <span class="w-1 h-1 rounded-full bg-brand-cyan flex-shrink-0 mt-2"></span>
+                                社内AI人材育成、プロンプト活用スキルの養成支援
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="py-6 grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+                        <span class="text-xs font-bold tracking-widest text-slate-500 uppercase">所在地</span>
+                        <span class="sm:col-span-3 text-sm text-slate-300">〒343-0023　埼玉県越谷市東越谷</span>
+                    </div>
+
+                </div>
+
+                <!-- Bottom accent -->
+                <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-emerald/30 to-transparent"></div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════════════ -->
+<footer class="bg-brand-dark border-t border-white/5 py-14">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+            <a href="#hero" class="flex items-center group">
+                <span class="text-xl font-black tracking-widest text-white">
+                    grow&nbsp;<span class="gradient-text group-hover:opacity-80 transition-opacity">shift</span>
+                </span>
+            </a>
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 text-xs text-slate-500 font-mono">
+                <a href="#about"    class="hover:text-slate-300 transition-colors duration-200">VISION</a>
+                <a href="#services" class="hover:text-slate-300 transition-colors duration-200">SERVICES</a>
+                <a href="#why-us"   class="hover:text-slate-300 transition-colors duration-200">STRENGTH</a>
+                <a href="#profile"  class="hover:text-slate-300 transition-colors duration-200">PROFILE</a>
+            </div>
+            <p class="text-[11px] text-slate-600 font-mono">&copy; 2026 grow shift. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════ -->
+<script>
+    /* ── Header Scroll Effect ─────────────────────────────── */
+    const header = document.getElementById('site-header');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 40) {
+            header.classList.add('bg-brand-dark/95', 'backdrop-blur-xl', 'border-b', 'border-white/5', 'shadow-xl');
+        } else {
+            header.classList.remove('bg-brand-dark/95', 'backdrop-blur-xl', 'border-b', 'border-white/5', 'shadow-xl');
+        }
+    });
+
+    /* ── Mobile Menu ──────────────────────────────────────── */
+    const menuBtn    = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const spans      = menuBtn.querySelectorAll('span');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    function toggleMenu() {
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        if (!isHidden) {
+            // Open
+            spans[0].style.transform = 'translateY(8px) rotate(45deg)';
+            spans[1].style.opacity   = '0';
+            spans[2].style.transform = 'translateY(-8px) rotate(-45deg)';
+        } else {
+            // Close
+            spans[0].style.transform = '';
+            spans[1].style.opacity   = '';
+            spans[2].style.transform = '';
+        }
+    }
+
+    menuBtn.addEventListener('click', toggleMenu);
+    mobileLinks.forEach(link => link.addEventListener('click', () => {
+        if (!mobileMenu.classList.contains('hidden')) toggleMenu();
+    }));
+
+    /* ── Scroll Reveal ────────────────────────────────────── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer  = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ── Active Nav Highlight ─────────────────────────────── */
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks  = document.querySelectorAll('.nav-link');
+
+    const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white');
+                    if (link.getAttribute('href') === '#' + entry.target.id) {
+                        link.classList.add('text-white');
+                    }
+                });
+            }
+        });
+    }, { threshold: 0.4 });
+
+    sections.forEach(sec => navObserver.observe(sec));
+</script>
+
+</body>
+</html>
